@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jeevan Parihar — AI Engineer</title>
+  <meta name="description" content="Jeevan Parihar builds practical AI agents, retrieval systems, and reliable Python products." />
+  <meta name="theme-color" content="#0b1120" />
+  <meta property="og:title" content="Jeevan Parihar — AI Engineer" />
+  <meta property="og:description" content="Practical AI agents, RAG systems, and Python products built with reliability in mind." />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      /* EDIT HERE: Change `none` to url('your-background.jpg') if wanted. */
+      --custom-bg-image: none;
+
+      --bg: #0b1120;
+      --panel: #0f172a;
+      --text: #edf4f5;
+      --muted: #91a5b4;
+      --quiet: #607687;
+      --line: rgba(163, 196, 204, .14);
+      --accent: #5eead4;
+      --accent-soft: rgba(94, 234, 212, .12);
+      --sans: "Manrope", system-ui, sans-serif;
+      --mono: "DM Mono", monospace;
+      --side: min(25rem, 33vw);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 2rem; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      color: var(--text);
+      background: var(--bg);
+      font: 400 16px/1.65 var(--sans);
+      isolation: isolate;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -4;
+      background:
+        linear-gradient(rgba(7, 13, 27, .91), rgba(7, 13, 27, .96)),
+        var(--custom-bg-image) center / cover,
+        radial-gradient(circle at 85% 5%, rgba(24, 96, 118, .25), transparent 32rem);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      opacity: .3;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(138,173,194,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(138,173,194,.05) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(#000, transparent 85%);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    ::selection { color: var(--bg); background: var(--accent); }
+
+    #network,
+    .spotlight {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    #network { z-index: -2; width: 100%; height: 100%; opacity: .65; }
+
+    .spotlight {
+      z-index: -1;
+      background: radial-gradient(480px circle at var(--x, 70%) var(--y, 20%), rgba(94,234,212,.09), transparent 72%);
+    }
+
+    /* Sidebar */
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 3;
+      width: var(--side);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2rem;
+      padding: clamp(3rem, 8vh, 5.75rem) clamp(1.5rem, 3vw, 3.25rem);
+      border-right: 1px solid var(--line);
+      background: linear-gradient(90deg, rgba(10,18,35,.96), rgba(10,18,35,.72));
+      transition: transform .45s ease, visibility 0s;
+    }
+
+    body.sidebar-closed .sidebar {
+      transform: translateX(-105%);
+      visibility: hidden;
+      transition: transform .45s ease, visibility 0s .45s;
+    }
+
+    .icon-button {
+      display: grid;
+      place-items: center;
+      width: 2.35rem;
+      height: 2.35rem;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      color: var(--muted);
+      background: rgba(15,23,42,.8);
+      transition: .2s;
+    }
+
+    .icon-button:hover {
+      color: var(--accent);
+      border-color: rgba(94,234,212,.45);
+      background: var(--accent-soft);
+    }
+
+    #collapse { position: absolute; top: 1rem; right: 1rem; }
+    #reopen {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 4;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-1rem);
+      transition: .25s;
+    }
+
+    body.sidebar-closed #reopen {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+    }
+
+    .availability {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      width: fit-content;
+      padding: .42rem .75rem;
+      border: 1px solid rgba(94,234,212,.25);
+      border-radius: 999px;
+      color: #b9f6ed;
+      background: rgba(31,109,109,.1);
+      font: .67rem/1.4 var(--mono);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .availability::before {
+      content: "";
+      width: .42rem;
+      height: .42rem;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(94,234,212,.1);
+    }
+
+    h1 {
+      margin: 1.6rem 0 0;
+      font-size: clamp(2.4rem, 4vw, 3.8rem);
+      line-height: .96;
+      letter-spacing: -.07em;
+    }
+
+    .role {
+      margin: .9rem 0 .8rem;
+      color: var(--accent);
+      font: .72rem/1.5 var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .bio {
+      max-width: 31ch;
+      margin: 0;
+      color: var(--muted);
+      font-size: .93rem;
+      line-height: 1.75;
+    }
+
+    .nav {
+      display: grid;
+      gap: .3rem;
+      margin-top: 3rem;
+    }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      width: fit-content;
+      color: var(--quiet);
+      font: .72rem/1.5 var(--mono);
+      transition: .2s;
+    }
+
+    .nav a::before {
+      content: "";
+      width: 1.5rem;
+      height: 1px;
+      background: currentColor;
+      transition: width .25s;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      color: var(--accent);
+      transform: translateX(.2rem);
+    }
+
+    .nav a.active::before { width: 3rem; }
+
+    .socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem 1rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .socials a {
+      color: var(--muted);
+      font: .68rem/1.4 var(--mono);
+      transition: color .2s;
+    }
+
+    .socials a:hover { color: var(--accent); }
+
+    /* Main content */
+
+    main {
+      max-width: 84rem;
+      min-height: 100svh;
+      margin-left: var(--side);
+      padding: clamp(3.5rem, 8vw, 7.5rem) clamp(1.25rem, 6vw, 6rem);
+      transition: margin-left .45s ease;
+    }
+
+    body.sidebar-closed main { margin-left: 0; }
+
+    .content {
+      max-width: 53rem;
+      margin-inline: auto;
+    }
+
+    section { margin-bottom: clamp(5rem, 11vw, 9rem); }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      margin: 0 0 1rem;
+      color: var(--accent);
+      font: .7rem/1.5 var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 1.75rem;
+      height: 1px;
+      background: currentColor;
+    }
+
+    h2 {
+      margin: 0 0 1.25rem;
+      font-size: clamp(2rem, 4vw, 3.6rem);
+      line-height: 1.08;
+      letter-spacing: -.06em;
+    }
+
+    .intro {
+      max-width: 50rem;
+      color: #c2d0d8;
+      font-size: clamp(1.02rem, 1.5vw, 1.17rem);
+      line-height: 1.9;
+    }
+
+    .intro strong { color: var(--text); }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .7rem;
+      margin-top: 1.75rem;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      padding: .7rem .9rem;
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      color: var(--muted);
+      background: rgba(15,23,42,.55);
+      font: .7rem/1.4 var(--mono);
+      transition: .2s;
+    }
+
+    .button:hover {
+      color: var(--bg);
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .button.primary {
+      color: var(--bg);
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .button.primary:hover {
+      color: var(--accent);
+      background: transparent;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+      margin-top: 3rem;
+    }
+
+    .stat {
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: .7rem;
+      background: rgba(15,23,42,.5);
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--accent);
+      font: .95rem/1.4 var(--mono);
+    }
+
+    .stat span {
+      display: block;
+      margin-top: .3rem;
+      color: var(--muted);
+      font-size: .75rem;
+    }
+
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+      margin-top: 1.75rem;
+    }
+
+    .principle {
+      padding: 1rem;
+      border-left: 1px solid var(--accent);
+      color: var(--muted);
+      background: linear-gradient(90deg, var(--accent-soft), transparent);
+      font-size: .82rem;
+    }
+
+    .principle strong {
+      display: block;
+      margin-bottom: .3rem;
+      color: var(--text);
+      font-size: .86rem;
+    }
+
+    /* Projects */
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .filter {
+      padding: .43rem .65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: transparent;
+      font: .65rem/1.3 var(--mono);
+      transition: .2s;
+    }
+
+    .filter:hover,
+    .filter.active {
+      color: var(--accent);
+      border-color: rgba(94,234,212,.4);
+      background: var(--accent-soft);
+    }
+
+    #count {
+      margin: .9rem 0 1rem;
+      color: var(--quiet);
+      font: .66rem/1.4 var(--mono);
+    }
+
+    .projects { display: grid; gap: .7rem; }
+
+    .project {
+      position: relative;
+      overflow: hidden;
+      padding: 1.35rem;
+      border: 1px solid var(--line);
+      border-radius: .8rem;
+      background: linear-gradient(120deg, rgba(19,32,55,.64), rgba(14,24,43,.46));
+      transition: opacity .25s, border-color .25s, transform .25s, background .25s;
+    }
+
+    .project::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 2px;
+      background: var(--accent);
+      transform: scaleY(0);
+      transition: transform .25s;
+    }
+
+    .project:hover,
+    .project:focus-within {
+      border-color: rgba(94,234,212,.35);
+      background: linear-gradient(120deg, rgba(25,54,70,.8), rgba(13,27,47,.7));
+      transform: translateX(.2rem);
+    }
+
+    .project:hover::before,
+    .project:focus-within::before { transform: scaleY(1); }
+
+    @media (hover:hover) {
+      .projects:hover .project:not(:hover) {
+        opacity: .42;
+        filter: saturate(.65);
+      }
+    }
+
+    .project-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .project-type {
+      margin: 0 0 .55rem;
+      color: var(--accent);
+      font: .65rem/1.4 var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .project h3 {
+      margin: 0;
+      font-size: 1.12rem;
+      letter-spacing: -.025em;
+    }
+
+    .year {
+      color: var(--quiet);
+      font: .68rem/1.4 var(--mono);
+    }
+
+    .project p {
+      max-width: 45rem;
+      margin: .55rem 0 0;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.72;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      margin-top: 1rem;
+    }
+
+    .tag {
+      padding: .25rem .48rem;
+      border: 1px solid rgba(150,181,191,.16);
+      border-radius: .25rem;
+      color: #b7c7cf;
+      font: .62rem/1.25 var(--mono);
+    }
+
+    .project-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .project-links a {
+      color: var(--muted);
+      font: .67rem/1.4 var(--mono);
+      transition: color .2s;
+    }
+
+    .project-links a:hover { color: var(--accent); }
+    .project-links a::before { content: "[ "; }
+    .project-links a::after { content: " ]"; }
+
+    details {
+      margin-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    summary {
+      padding-top: .8rem;
+      color: #cbd8df;
+      cursor: pointer;
+      font: .67rem/1.4 var(--mono);
+    }
+
+    details p { margin-top: .55rem; }
+
+    /* Stack */
+
+    .stack {
+      display: grid;
+      border-block: 1px solid var(--line);
+    }
+
+    .stack-row {
+      display: grid;
+      grid-template-columns: 10rem 1fr;
+      gap: 1rem;
+      padding: 1.2rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stack-row:last-child { border: 0; }
+
+    .stack-row h3 {
+      margin: 0;
+      color: var(--text);
+      font-size: .9rem;
+    }
+
+    footer {
+      color: var(--quiet);
+      font: .66rem/1.6 var(--mono);
+    }
+
+    @media (max-width: 850px) {
+      .sidebar {
+        position: relative;
+        width: 100%;
+        min-height: auto;
+        padding: 4.5rem 1.5rem 1.5rem;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      body.sidebar-closed .sidebar {
+        max-height: 0;
+        min-height: 0;
+        overflow: hidden;
+        padding-block: 0;
+        transform: none;
+        opacity: 0;
+      }
+
+      .nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .6rem 1.25rem;
+        margin-top: 2rem;
+      }
+
+      main,
+      body.sidebar-closed main {
+        margin-left: 0;
+        padding-top: 3.75rem;
+      }
+
+      #reopen {
+        right: 1rem;
+        left: auto;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .stats,
+      .principles { grid-template-columns: 1fr; }
+
+      .stack-row { grid-template-columns: 1fr; gap: .65rem; }
+
+      .project-top { display: block; }
+      .year { display: block; margin-top: .5rem; }
+
+      @media (hover:hover) {
+        .projects:hover .project:not(:hover) {
+          opacity: 1;
+          filter: none;
+        }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+
+      #network,
+      .spotlight { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="network" aria-hidden="true"></canvas>
+  <div class="spotlight" aria-hidden="true"></div>
+
+  <button class="icon-button" id="reopen" aria-label="Open profile panel">→</button>
+
+  <aside class="sidebar" id="sidebar">
+    <button class="icon-button" id="collapse" aria-label="Close profile panel">«</button>
+
+    <div>
+      <span class="availability">Open to AI internships</span>
+
+      <h1>Jeevan<br />Parihar</h1>
+      <p class="role">AI Engineer · Agents &amp; RAG</p>
+      <p class="bio">I enjoy turning vague questions into dependable AI systems that people can actually use.</p>
+
+      <nav class="nav" aria-label="Page sections">
+        <a class="active" href="#about">01. About</a>
+        <a href="#projects">02. Work</a>
+        <a href="#stack">03. Stack</a>
+      </nav>
+    </div>
+
+    <div class="socials">
+      <a href="https://github.com/anrismashu" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/jeevan-parihar/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="mailto:jeevanparihar69@gmail.com">Email ↗</a>
+      <a href="resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="content">
+      <section id="about">
+        <p class="eyebrow">01 / A little about me</p>
+        <h2>AI that earns its place in the workflow.</h2>
+
+        <p class="intro">
+          I build <strong>agentic and retrieval-based AI systems</strong> that answer real questions,
+          use tools carefully, and make their reasoning easier to inspect. I care about the details
+          behind useful AI: grounded context, structured outputs, reliable APIs, and a human who stays in control.
+        </p>
+
+        <div class="hero-actions">
+          <a class="button primary" href="#projects">See selected work ↓</a>
+          <button class="button" id="copy-email">Copy email address</button>
+        </div>
+
+        <div class="stats" aria-label="Portfolio highlights">
+            <article class="stat"><strong>06</strong><span>practical AI systems</span></article>
+            <article class="stat"><strong>61K+</strong><span>rows queried by an agent</span></article>
+            <article class="stat"><strong>RAG → Agents</strong><span>focus areas I enjoy building</span></article>
+        </div>
+
+        <div class="principles">
+          <div class="principle"><strong>Grounded</strong>Useful answers should point back to good context.</div>
+          <div class="principle"><strong>Observable</strong>When an agent fails, we should know why.</div>
+          <div class="principle"><strong>Human-first</strong>Automation should give people more clarity, not less.</div>
+        </div>
+      </section>
+
+      <section id="projects">
+        <p class="eyebrow">02 / Selected work</p>
+        <h2>Projects that show how I think.</h2>
+
+        <div class="filters" aria-label="Filter projects">
+          <button class="filter active" data-filter="all">All work</button>
+          <button class="filter" data-filter="agents">Agents</button>
+          <button class="filter" data-filter="rag">RAG &amp; Search</button>
+          <button class="filter" data-filter="tools">Tools &amp; Evals</button>
+        </div>
+
+        <p id="count" aria-live="polite"></p>
+        <div class="projects" id="project-list"></div>
+      </section>
+
+      <section id="stack">
+        <p class="eyebrow">03 / Core stack</p>
+        <h2>Tools, chosen for the job.</h2>
+
+        <div class="stack">
+          <article class="stack-row">
+            <h3>Agents &amp; LLMs</h3>
+            <div class="tags">
+              <span class="tag">LangGraph</span><span class="tag">LangChain</span><span class="tag">Tool calling</span><span class="tag">Structured outputs</span><span class="tag">OpenAI</span><span class="tag">Gemini</span><span class="tag">Ollama</span>
+            </div>
+          </article>
+
+          <article class="stack-row">
+            <h3>Retrieval &amp; Data</h3>
+            <div class="tags">
+              <span class="tag">Chroma</span><span class="tag">FAISS</span><span class="tag">pgvector</span><span class="tag">Hybrid search</span><span class="tag">Reranking</span><span class="tag">Pandas</span><span class="tag">PostgreSQL</span>
+            </div>
+          </article>
+
+          <article class="stack-row">
+            <h3>Backend &amp; UI</h3>
+            <div class="tags">
+              <span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">Pydantic</span><span class="tag">Docker</span><span class="tag">GitHub Actions</span><span class="tag">Streamlit</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <footer>Designed and built with plain HTML, CSS, and JavaScript.</footer>
+    </div>
+  </main>
+
+  <script>
+const projects = [
+  {
+    type: "agents",
+    year: "2026",
+    label: "Multi-Agent · Text-to-SQL",
+    title: "Ola Data Agentic AI",
+    summary: "A LangGraph supervisor routes questions between a read-only SQL Analyst over 61K+ Neon PostgreSQL records and a Pandas ETL Analyst.",
+    notes: "Built with deterministic SQL guardrails, Pydantic validation, conversation memory, and Groq-to-Gemini failover for more dependable answers.",
+    tags: ["LangGraph", "PostgreSQL", "Pandas", "Pydantic", "Groq", "Gemini"],
+    repo: "https://github.com/anrismashu/ola-data-agentic-ai",
+    demo: "https://ola-data-agentic-ai.streamlit.app/"
+  },
+  {
+    type: "rag",
+    year: "2026",
+    label: "RAG · Knowledge Assistant",
+    title: "HR Policy Assistant",
+    summary: "A handbook-grounded assistant that retrieves relevant policy context before helping employees understand HR guidance.",
+    notes: "Built around retrieval grounding, conversation threads, FAISS search, and a clear Streamlit chat experience.",
+    tags: ["Python", "LangChain", "FAISS", "Groq", "RAG", "Streamlit"],
+    repo: "https://github.com/anrismashu/HR_Policy_System",
+    demo: "https://hr-policy-system.streamlit.app/"
+  },
+{
+  type: "agents",
+  year: "2026",
+  label: "Multimodal Medical AI · RAG",
+  title: "MedGuide AI",
+  summary: "An evidence-led medical education assistant with grounded chat, medical PDF retrieval, image analysis, and a hands-free live voice conversation mode.",
+  notes: "Built as a full Python application using Streamlit and FastAPI. It retrieves relevant PDF passages from ChromaDB, cites sources, supports Groq text and vision models, analyzes uploaded or camera images objectively, and includes a WebSocket-based voice experience with speech transcription and spoken replies.",
+  tags: ["Python", "Streamlit", "FastAPI", "LangGraph", "ChromaDB", "Groq", "WebSockets", "RAG"],
+  repo: "https://github.com/anrismashu/Medical_Agent",
+  demo: "https://medguide-ai-agent.streamlit.app"
+},
+,
+      {
+        type: "tools",
+        year: "2025",
+        label: "Evaluation",
+        title: "Gauge: LLM Eval Harness",
+        summary: "Runs agent and prompt changes against a fixed test set, catching regressions before they reach a pull request.",
+        notes: "Treats AI behavior as something that should be tested repeatedly, not just demonstrated once in a happy-path notebook.",
+        tags: ["Python", "Pytest", "GitHub Actions", "SQLite"],
+        repo: "#",
+        demo: "#"
+      },
+      {
+        type: "rag",
+        year: "2025",
+        label: "Local AI",
+        title: "Kōan: Anime Assistant",
+        summary: "A local agent that answers questions from a cleaned anime dataset and quotes archive, with web search as a fallback.",
+        notes: "Explores private, local-first retrieval while still making it easy to expand knowledge when the local context is not enough.",
+        tags: ["Ollama", "LangGraph", "Pandas", "FAISS"],
+        repo: "#",
+        demo: "#"
+      },
+      {
+        type: "tools",
+        year: "2024",
+        label: "Observability",
+        title: "Tracepad: Agent Traces",
+        summary: "A compact dashboard that records agent steps and tool calls so failures can be inspected instead of guessed at.",
+        notes: "The goal is simple: make it easier to see where an AI response went wrong and what should improve next.",
+        tags: ["FastAPI", "SQLite", "HTMX", "OpenTelemetry"],
+        repo: "#",
+        demo: "#"
+      }
+    ];
+
+    const projectList = document.querySelector("#project-list");
+    const count = document.querySelector("#count");
+
+    function link(url, text) {
+      return url === "#"
+        ? `<span>${text} coming soon</span>`
+        : `<a href="${url}" target="_blank" rel="noopener">${text} ↗</a>`;
+    }
+
+    function renderProjects(filter = "all") {
+      const visible = projects.filter(project => filter === "all" || project.type === filter);
+
+      count.textContent = `${visible.length} project${visible.length !== 1 ? "s" : ""} shown`;
+
+      projectList.innerHTML = visible.map(project => `
+        <article class="project">
+          <div class="project-top">
+            <div>
+              <p class="project-type">${project.label}</p>
+              <h3>${project.title}</h3>
+            </div>
+            <span class="year">${project.year}</span>
+          </div>
+
+          <p>${project.summary}</p>
+
+          <div class="tags">
+            ${project.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}
+          </div>
+
+          <div class="project-links">
+            ${link(project.repo, "GitHub Repo")}
+            ${link(project.demo, "Live Demo")}
+          </div>
+
+          <details>
+            <summary>Engineering notes +</summary>
+            <p>${project.notes}</p>
+          </details>
+        </article>
+      `).join("");
+    }
+
+    document.querySelectorAll(".filter").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".filter").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        renderProjects(button.dataset.filter);
+      });
+    });
+
+    renderProjects();
+
+    const sidebar = document.querySelector("#sidebar");
+    const collapse = document.querySelector("#collapse");
+    const reopen = document.querySelector("#reopen");
+
+    function setSidebar(closed) {
+      document.body.classList.toggle("sidebar-closed", closed);
+      collapse.setAttribute("aria-expanded", String(!closed));
+    }
+
+    collapse.addEventListener("click", () => setSidebar(true));
+    reopen.addEventListener("click", () => setSidebar(false));
+
+    document.querySelector("#copy-email").addEventListener("click", async event => {
+      const email = "jeevanparihar69@gmail.com";
+
+      try {
+        await navigator.clipboard.writeText(email);
+        event.currentTarget.textContent = "Email copied ✓";
+      } catch {
+        event.currentTarget.textContent = email;
+      }
+
+      setTimeout(() => {
+        event.currentTarget.textContent = "Copy email address";
+      }, 1800);
+    });
+
+    const navLinks = [...document.querySelectorAll(".nav a")];
+    const sections = [...document.querySelectorAll("main section")];
+
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries
+        .filter(entry => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+      if (!visible) return;
+
+      navLinks.forEach(link => {
+        link.classList.toggle("active", link.hash === `#${visible.target.id}`);
+      });
+    }, {
+      rootMargin: "-30% 0px -58% 0px",
+      threshold: [0, .2, .5]
+    });
+
+    sections.forEach(section => observer.observe(section));
+
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!reducedMotion) {
+      document.addEventListener("pointermove", event => {
+        document.body.style.setProperty("--x", `${event.clientX}px`);
+        document.body.style.setProperty("--y", `${event.clientY}px`);
+      }, { passive: true });
+
+      const canvas = document.querySelector("#network");
+      const ctx = canvas.getContext("2d");
+      let nodes = [];
+      let animationFrame;
+
+      function resizeCanvas() {
+        const scale = Math.min(devicePixelRatio || 1, 2);
+        const width = innerWidth;
+        const height = innerHeight;
+
+        canvas.width = width * scale;
+        canvas.height = height * scale;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+        const total = Math.max(18, Math.min(40, Math.round(width / 42)));
+
+        nodes = Array.from({ length: total }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - .5) * .2,
+          vy: (Math.random() - .5) * .2
+        }));
+      }
+
+      function drawNetwork() {
+        const width = innerWidth;
+        const height = innerHeight;
+        ctx.clearRect(0, 0, width, height);
+
+        nodes.forEach((a, index) => {
+          a.x += a.vx;
+          a.y += a.vy;
+
+          if (a.x < 0 || a.x > width) a.vx *= -1;
+          if (a.y < 0 || a.y > height) a.vy *= -1;
+
+          nodes.slice(index + 1).forEach(b => {
+            const distance = Math.hypot(a.x - b.x, a.y - b.y);
+
+            if (distance < 135) {
+              ctx.strokeStyle = `rgba(94,234,212,${.06 * (1 - distance / 135)})`;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          });
+
+          ctx.fillStyle = "rgba(94,234,212,.28)";
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        animationFrame = requestAnimationFrame(drawNetwork);
+      }
+
+      resizeCanvas();
+      drawNetwork();
+
+      addEventListener("resize", () => {
+        cancelAnimationFrame(animationFrame);
+        resizeCanvas();
+        drawNetwork();
+      }, { passive: true });
+    }
+  </script>
+</body>
+</html>
+
