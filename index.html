@@ -777,17 +777,17 @@ const projects = [
   demo: "https://medguide-ai-agent.streamlit.app"
 },
 ,
-      {
-        type: "tools",
-        year: "2025",
-        label: "Evaluation",
-        title: "Gauge: LLM Eval Harness",
-        summary: "Runs agent and prompt changes against a fixed test set, catching regressions before they reach a pull request.",
-        notes: "Treats AI behavior as something that should be tested repeatedly, not just demonstrated once in a happy-path notebook.",
-        tags: ["Python", "Pytest", "GitHub Actions", "SQLite"],
-        repo: "#",
-        demo: "#"
-      },
+{
+  type: "tools",
+  year: "2026",
+  label: "LLMOps · Evaluation",
+  title: "RAG Evaluation Dashboard",
+  summary: "A versioned evaluation dashboard for measuring RAG quality across answer relevancy, faithfulness, context relevancy, correctness, and latency.",
+  notes: "Built a 20-case evaluation workflow with DeepEval, structured JSONL reports, failure inspection, and V1/V2/V3 experiment comparison before deployment.",
+  tags: ["Python", "DeepEval", "Groq", "Streamlit", "JSONL", "LLMOps"],
+  repo: "https://github.com/anrismashu/rag-evaluation-system",
+  demo: "https://rag-evaluation-system.streamlit.app/"
+},
       {
         type: "rag",
         year: "2025",
