@@ -682,7 +682,7 @@
         </div>
 
         <div class="stats" aria-label="Portfolio highlights">
-            <article class="stat"><strong>06</strong><span>practical AI systems</span></article>
+            <article class="stat"><strong>07</strong><span>AI &amp; backend systems</span></article>
             <article class="stat"><strong>61K+</strong><span>rows queried by an agent</span></article>
             <article class="stat"><strong>RAG → Agents</strong><span>focus areas I enjoy building</span></article>
         </div>
@@ -702,6 +702,7 @@
           <button class="filter active" data-filter="all">All work</button>
           <button class="filter" data-filter="agents">Agents</button>
           <button class="filter" data-filter="rag">RAG &amp; Search</button>
+          <button class="filter" data-filter="backend">Backend &amp; APIs</button>
           <button class="filter" data-filter="tools">Tools &amp; Evals</button>
         </div>
 
@@ -765,6 +766,17 @@ const projects = [
     repo: "https://github.com/anrismashu/HR_Policy_System",
     demo: "https://hr-policy-system.streamlit.app/"
   },
+  {
+    type: "backend",
+    year: "2026",
+    label: "Backend · Django & PostgreSQL",
+    title: "SlotWise: Multi-Venue Booking Platform",
+    summary: "A multi-tenant appointment and venue booking platform with live HTMX availability, owner-scoped admin, Swagger API docs, and zero double-bookings.",
+    notes: "Prevents overlapping bookings at the database layer using a PostgreSQL TSTZRANGE exclusion constraint (verified by a 20-thread concurrency test). Includes Idempotency-Key deduplication, atomic rescheduling inside transactions, RFC 5545 .ics calendar invites, 35+ pytest tests in GitHub Actions CI, and Docker deployment on Render + Neon.",
+    tags: ["Django", "DRF", "PostgreSQL", "HTMX", "Docker", "GitHub Actions"],
+    repo: "https://github.com/anrismashu/SlotWise",
+    demo: "https://slotwise-api-w0wh.onrender.com/"
+  },
 {
   type: "agents",
   year: "2026",
@@ -775,7 +787,7 @@ const projects = [
   tags: ["Python", "Streamlit", "FastAPI", "LangGraph", "ChromaDB", "Groq", "WebSockets", "RAG"],
   repo: "https://github.com/anrismashu/Medical_Agent",
   demo: "https://medguide-ai-agent.streamlit.app"
-},
+}
 ,
 {
   type: "tools",
